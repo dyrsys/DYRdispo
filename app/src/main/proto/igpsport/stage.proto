@@ -1,0 +1,35 @@
+syntax = "proto2";
+
+option java_package = "nodomain.freeyourgadget.gadgetbridge.proto.igpsport";
+
+import "igpsport/common.proto";
+
+//此文件定义赛段服务相关的消息类型
+
+//赛段服务操作类型
+enum STAGE_DATA_OPERATE_TYPE {
+    enum_STAGE_DATA_OPERATE_TYPE_NONE = 0;		//无效操作类型
+	enum_STAGE_DATA_OPERATE_TYPE_LIST_NUM_GET = 1; //赛段列表的数量
+    enum_STAGE_DATA_OPERATE_TYPE_LIST_GET = 2;	//APP获取赛段文件列表
+    enum_STAGE_DATA_OPERATE_TYPE_FILE_DEL = 3;	//APP删除指定的文件列表包含的文件
+	enum_STAGE_DATA_OPERATE_TYPE_FILE_SYNC_START = 4; //APP与码表开始同步赛段文件信号，用于码表释放缓冲列表占用的资源
+	enum_STAGE_DATA_OPERATE_TYPE_FILE_SYNC_END = 5; //APP同步赛段文件到码表结束，用于码表更新离线导航信息
+}
+
+//赛段消息类型
+message stage_file_message {
+    required string file_name = 1;	//文件名称
+    optional uint32 file_size = 2;	//文件大小
+    optional uint32 file_id = 3;	//文件id
+}
+
+//赛段服务消息类型
+//消息格式：服务类型 + 操作类型 + 数据段
+message stage_data_msg {
+    required service_type_index service_type = 1 [default = enum_SERVICE_TYPE_INDEX_STAGE];
+    required STAGE_DATA_OPERATE_TYPE statge_date_operate_type = 2 [default = enum_STAGE_DATA_OPERATE_TYPE_NONE];
+	repeated stage_file_message stage_file_msg = 3;
+	optional file_list_get_message list_msg = 4;
+}
+
+

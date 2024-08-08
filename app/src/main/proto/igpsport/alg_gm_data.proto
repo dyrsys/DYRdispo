@@ -1,0 +1,65 @@
+syntax = "proto2";
+
+option java_package = "nodomain.freeyourgadget.gadgetbridge.proto.igpsport";
+
+import "igpsport/common.proto";
+
+enum LIB_GM_OPERATE_TYPE
+{
+    LIB_GM_OPERATE_TYPE_INVALID = 1;
+    LIB_GM_OPERATE_TYPE_GET = 2;
+}
+
+
+message pb_gm_statistical_outputs
+{
+    required uint32 start_time              = 1;    //骑行活动开始时的时间所属的那一天0时刻的时间戳（当天开始时的UTC时间，即00:00:00时刻对应的UTC时间戳）
+    required uint32 end_time                = 2;    //骑行活动结束时的时间戳
+    required int32 recoveryTime             = 3;    //恢复时间：从当前体力恢复到100%体力所需时间，单位：s，-1表示无效
+    required uint32 stamina_level           = 4;    //体力等级，单位：无，范围：(10.0~80.0)*10，0xffff表示无效
+    required uint32 power_ability           = 5;    //爆发力，单位：无，范围：(10.0~80.0)*10，0xffff表示无效
+    required uint32 anaerobic_ability       = 6;    //无氧能力，单位：无，范围：(10.0~80.0)*10，0xffff表示无效
+    required uint32 aerobic_power_ability   = 7;    //有氧爆发力，单位：无，范围：(10.0~80.0)*10，0xffff表示无效
+    required uint32 aerobic_abiltiy         = 8;    //有氧能力，单位：无，范围：(10.0~80.0)*10，0xffff表示无效
+    required uint32 endurance_abiltiy       = 9;    //耐力，单位：无，范围：(10.0~80.0)*10，0xffff表示无效
+    required uint32 ultra_endurance_ability = 10;   //超耐力，单位：无，范围：(10.0~80.0)*10，0xffff表示无效
+    required uint32 VO2max                  = 11;   //最大摄氧量，单位：(10 * ml)/min/kg，0xffff表示无效
+    required uint32 FTP                     = 12;   //功能性阈值功率，单位：watt（瓦特），0xffff表示无效
+    required uint32 PWR                     = 13;   //功体比（Power-to-Weight Ratio），单位：(100 * watt)/kg，0xffff表示无效
+    required uint32 MAP                     = 14;   //最大摄氧功率，单位：watt，0xffff表示无效
+    required uint32 trainingLoad            = 15;   //训练负荷，每日单次活动训练负荷量的累积
+    required uint32 LTHR                    = 16;   //乳酸阈值心率，单位：bpm，0xff表示无效
+    repeated uint32 PHRZ                    = 17;   //个性化心率区间，单位：bpm，0xff表示无效
+    required int32 trainingStatus           = 18;   //训练状态，从第一次活动开始，7天后才能出值
+    required uint32 tlTrend                 = 19;   //训练负荷趋势：短期:长期负荷比（Acute-Chronic Workload Ratio）*10，0xff表示无效
+    required uint32 stamina                 = 20;   //骑行活动结束时的体力，0xff表示无效
+}
+
+message pb_gm_historical_record
+{
+    required uint32 timestamp = 1;
+    required uint32 VO2max = 2;
+    required uint32 FTP = 3;
+    required uint32 MAP = 4;
+    required uint32 trainingLoad = 5;
+    required uint32 trainingStatus = 6;
+    required uint32 tlTrend = 7;
+}
+
+message pb_gm_historical_data
+{
+    repeated pb_gm_historical_record records = 1;
+}
+
+message pb_gm_persistent_data
+{
+    optional pb_gm_statistical_outputs statistical = 1;
+    optional pb_gm_historical_data historical = 2;
+}
+
+message pb_gm_format_msg
+{
+    required service_type_index service_type = 1;
+    required LIB_GM_OPERATE_TYPE operate_type = 2;
+    optional pb_gm_persistent_data persistent_data = 3;
+}
