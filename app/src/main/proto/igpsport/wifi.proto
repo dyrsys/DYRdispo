@@ -1,0 +1,99 @@
+syntax = "proto2";
+
+option java_package = "nodomain.freeyourgadget.gadgetbridge.proto.igpsport";
+
+import "igpsport/common.proto";
+
+//此文件定义WIFI设置服务相关的消息类型
+
+//WIFI设置服务操作类型
+enum WIFI_OPERATE_TYPE
+{ 
+	enum_WIFI_OPERATE_TYPE_NONE = 0;		//无效操作类型
+	enum_WIFI_OPERATE_TYPE_STATUS_GET = 1;		//APP获取WIFI连接状态
+	enum_WIFI_OPERATE_TYPE_STATUS_SEND = 2;		//发送/设置WIFI连接状态（码表->APP\APP->码表）
+	enum_WIFI_OPERATE_TYPE_CTRL = 3;		//WIFI开启/关闭控制命令
+	enum_WIFI_OPERATE_TYPE_LIST_GET = 4;		//APP获取WIFI列表命令
+	enum_WIFI_OPERATE_TYPE_LIST_SEND = 5;		//码表返回WIFI列表
+	enum_WIFI_OPERATE_TYPE_ASSIGN_SSID = 6;		//连接指定WIFI
+	enum_WIFI_OPERATE_TYPE_AUTO_STATUS_GET = 7;	//获取WIFI自动上传数据状态
+	enum_WIFI_OPERATE_TYPE_AUTO_STATUS_SEND = 8;	//发送WIFI自动上传数据状态（APP->码表 码表->APP）
+	enum_WIFI_OPERATE_TYPE_AUTO_STATUS_SET = 9;	//设置WIFI上传下载功能
+	enum_WIFI_OPERATE_TYPE_DELETE_SSID = 10;	//删除已保存的SSID
+	enum_WIFI_OPERATE_TYPE_SYNC_STATES_GET = 11;	//获取WIFI上传下载状态
+	enum_WIFI_OPERATE_TYPE_STORED_LIST_GET = 12;		//码表返回已保存WIFI列表
+	enum_WIFI_OPERATE_TYPE_URL_SEND = 13;//发送url给码表
+	enum_WIFI_OPERATE_TYPE_CPU_UUID_GET = 14;//获取CPU UUID
+}
+
+//WIFI验证加密类型
+enum WIFI_ENCRYPT_TYPE
+{ 
+	enum_WIFI_ENCRYPT_TYPE_NONE = 0;		//无效操作类型
+	enum_WIFI_ENCRYPT_TYPE_OPEN = 1;		//Open security
+	enum_WIFI_ENCRYPT_TYPE_WEP_PSK = 2;		//WEP PSK Security with open authentication
+	enum_WIFI_ENCRYPT_TYPE_WPA_TKIP_PSK = 3;		//WPA PSK Security with TKIP
+	enum_WIFI_ENCRYPT_TYPE_WPA_TKIP_8021X = 4;		//WPA 8021X Security with TKIP 
+	enum_WIFI_ENCRYPT_TYPE_WPA_AES_PSK = 5;		//WPA PSK Security with AES 
+	enum_WIFI_ENCRYPT_TYPE_WPA_AES_8021X = 6;		//WPA 8021X Security with AES
+	enum_WIFI_ENCRYPT_TYPE_WPA2_AES_PSK = 7;	//WPA2 PSK Security with AES
+	enum_WIFI_ENCRYPT_TYPE_WPA2_AES_8021X = 8;	//WPA2 8021X Security with AES
+	enum_WIFI_ENCRYPT_TYPE_WPA2_TKIP_PSK = 9;	//WPA2 PSK Security with TKIP
+	enum_WIFI_ENCRYPT_TYPE_WPA2_TKIP_8021X = 10;		//WPA2 8021X Security with TKIP
+	enum_WIFI_ENCRYPT_TYPE_WPA2_MIXED_PSK = 11;		//WPA2 PSK Security with AES & TKIP 
+	enum_WIFI_ENCRYPT_TYPE_WPA_WPA2_MIXED_PSK = 12;	//WPA/WPA2 PSK Security
+	enum_WIFI_ENCRYPT_TYPE_WPA_WPA2_MIXED_8021X = 13;	//WPA/WPA2 8021X Security
+	enum_WIFI_ENCRYPT_TYPE_WPA3 = 14;	//WPA3 Security
+}
+
+//WIFI上传下载文件类型
+enum WIFI_SYNC_TYPE
+{ 
+	enum_WIFI_SYNC_TYPE_NONE = 0;		//无效操作类型
+	enum_WIFI_SYNC_TYPE_ACTIVITY = 1;		//上传活动
+	enum_WIFI_SYNC_TYPE_AGPS = 2;		//下载AGPS
+	enum_WIFI_SYNC_TYPE_FIRMWARE = 3;		//下载固件
+}
+
+//WIFI设置数据段
+message wifi_data_message
+{
+	optional uint32 status = 1;			//开启/关闭状态 0---表示关  1表示开
+	optional string ssid = 2;			//WIFI SSID
+	optional string key = 3;			//WIFI KEY 
+	optional uint32 open_status = 4;		//WIFI开放状态
+	optional int32 signal_strength = 5;		//WIFI信号强度
+	optional WIFI_ENCRYPT_TYPE encryption_type = 6;		//WIFI验证加密类型
+	optional uint32 hidessid = 7; //是否是隐藏SSID
+}
+
+//WIFI上传下载状态
+message wifi_sync_message
+{
+	optional WIFI_SYNC_TYPE sync_type = 1;
+}
+
+//URL 信息
+message wifi_url_message
+{
+	optional string encryptedMemberId = 1;
+	optional string baseUrl = 2;
+	optional string summaryListUrl = 3;
+	optional uint32 memberId = 4;//memberId
+	optional string accept_language = 5;
+	optional string timezone = 6;
+}
+
+//WIFI设置服务消息类型
+//消息格式：服务类型 + 操作类型 + 数据段
+message wifi_msg{
+	required service_type_index service_type = 1[default = enum_SERVICE_TYPE_INDEX_WIFI];
+	required WIFI_OPERATE_TYPE wifi_operate_type = 2[default = enum_WIFI_OPERATE_TYPE_NONE];
+
+	repeated wifi_data_message wifi_data_msg = 3;
+	repeated wifi_sync_message wifi_sync_states = 4;
+	optional wifi_url_message wifi_url_msg = 5;
+	optional string cpu_uuid = 6;//CPU UUID
+}
+
+

@@ -1,0 +1,28 @@
+syntax = "proto2";
+
+option java_package = "nodomain.freeyourgadget.gadgetbridge.proto.igpsport";
+
+import "igpsport/common.proto";
+
+//此文件定义赛段服务相关的消息类型
+
+//训练计划服务操作类型
+enum TRAINING_PLAN_OPERATE_TYPE {
+    enum_TRAINING_PLAN_OPERATE_TYPE_NONE = 0;		//无效操作类型
+    enum_TRAINING_PLAN_OPERATE_TYPE_GET_SCHEDULE_NUM = 1;   //获取Schedules.fit文件个数
+    enum_TRAINING_PLAN_OPERATE_TYPE_GET_SCHEDULE_FILE = 2;   //获取Schedules.fit文件传输
+	enum_TRAINING_PLAN_OPERATE_TYPE_SYNC_TRAINING_FILE_START = 3; //APP开始下发训练文件
+	enum_TRAINING_PLAN_OPERATE_TYPE_SYNC_TRAINING_FILE_END = 4; //APP下发训练文件结束
+    enum_TRAINING_PLAN_OPERATE_TYPE_UPDATE_SCHEDULE_STATE_INFO = 5;  //通知APP获取Schedules.fit文件来同步更新状态
+}
+
+//消息格式：服务类型 + 操作类型 + 数据段
+message schedule_data_msg {
+    required service_type_index service_type = 1 [default = enum_SERVICE_TYPE_INDEX_TRAINING_PLAN];
+    required TRAINING_PLAN_OPERATE_TYPE schedule_date_operate_type = 2 [default = enum_TRAINING_PLAN_OPERATE_TYPE_NONE];
+    required SERVICE_OPERATE_TYPE operate_type = 3 [default = enum_SERVICE_OPERATE_TYPE_NONE];
+    optional int32 file_number = 4;
+    optional int32 utc_time = 5;
+}
+
+
