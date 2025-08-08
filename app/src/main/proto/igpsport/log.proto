@@ -25,4 +25,5 @@ message log_msg{
 	optional string log_name = 4;
 	optional bytes content = 5;
 	optional uint32 log_num = 6;
+	optional uint32 log_type = 7;//日志类型  不传或0:崩溃日志  1:操作日志
 }

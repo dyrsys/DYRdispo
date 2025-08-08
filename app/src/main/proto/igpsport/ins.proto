@@ -51,6 +51,7 @@ message ancs_filter_message
 {
 	optional ANCS_CATAGORY_ID catagory_id = 1;
 	optional string app_identifier = 2;
+	optional uint32 status = 3;		//0表示关 1表示开
 }
 
 //智能通知服务数据段消息类型

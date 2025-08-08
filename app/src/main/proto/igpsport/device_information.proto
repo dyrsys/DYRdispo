@@ -29,7 +29,8 @@ enum FunctionType{
   NOTIFICATION_APP_FUNCTION = 34;
   NOTIFICATION_READ_SWITCH_STATUS = 35;//支持读取智能通知开关状态 （目前ios正在使用，Android不需要使用）
   NOTIFICATION_SUPPORT_CUSTOM_APP_SWITCH = 36;//支持三方app通知开启 （目前ios正在使用，Android不需要使用）
-  reserved 37 to 50;
+  NOTIFICATION_SUPPORT_OTHER_SWITCH = 37;//支持三方所有其他app通知开启 （目前ios正在使用，Android不需要使用）
+  reserved 38 to 50;
 
   NAVIGATION_MAP_MODULE = 51;   //导航地图
   reserved 52 to 70;
@@ -216,6 +217,34 @@ enum FunctionType{
   GO_MORE_FUNCTION = 3003;//GoMore
   TRAINING_PLAN_FUNCTION = 3004;//训练计划
 
+  ACCESSORY_READ_SN_FUNCTION = 3005;   //配件读取SN功能
+
+  ONE_KEY_NAVIGATION_FUNCTION = 3006;//一键导航功能
+
+  //支持读取设备电量
+  READ_DEVICE_BATTERY_FUNCTION = 3007;
+
+  //设备日志
+  DEVICE_LOG = 3008;
+
+  //预置课程
+  PREFABRICATED_COURSES = 3009;
+  //设备可用时间
+  DEVICE_AVAILABLE_TIME = 3010;
+  //当前模式(灯：高常亮、低常亮..，码表：骑行模式，心率设备：运动模式)
+  DEVICE_CURRENT_MODE = 3011;
+
+  //支持车灯模式快捷卡片(设备详情页的车灯模式快捷操作卡片)
+  SUPPORT_LIGHT_MODE_QUICK_CARD = 3012;
+
+  //设备同步（云换机）
+  CLOUD_DEVICE_SYNC = 3013;
+
+  //是否支持音乐控制
+  SUPPORT_MUSIC_CONTROL = 3014;
+
+  //警示设置 - 核心体温
+  ALARM_CORE_TEMPERATURE_FUNCTION = 3015;//警示设置 - 核心体温
 }
 
 message DeviceInfo{

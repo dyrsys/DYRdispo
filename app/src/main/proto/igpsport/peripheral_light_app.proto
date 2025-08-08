@@ -17,6 +17,8 @@ enum BLE_LIGHT_SERVICE
     BLS_LEFT_TIME = 5;      //车灯剩余使用时间获取（仅GET）
     BLS_BAT_PCT = 6;        //车灯电量百分比获取 （仅GET）
     BLS_MODE_ENABLE = 7;    //车灯模式打开和关闭（仅SET）
+    BLS_CONFIG_RESPECTIVE = 8;      //单独获取智能功能
+    BLS_BRAKE_MSG = 9;              //刹车信息
 }
 
 //子操作暂时不使用
@@ -67,6 +69,11 @@ enum BLE_LIGHT_CONFIG_SUP
     BLCS_AUTO_LOW = 13;     //自动低亮
     BLCS_SLP_VARY = 14;     //亮度随坡度
     BLCS_AUTO_LOWBAT = 15;   //低电量时降低亮度
+    BLCS_INTELL_SAVING = 16;    //智能节能
+    BLCS_KNOCK_TRANS = 17;  //敲击互传
+    BLCS_AUTO_LOOP = 18;        //表情自动轮询
+    BLCS_STOP_FLASH = 19;       //暂停双闪
+    BLCS_AD_WARN = 20;          //事故侦测
 }
 
 //灯通用模式枚举
@@ -90,8 +97,9 @@ enum BLE_LIGHT_MODE
     BLM_RIGHT_TURN = 15;        //右转
     BLM_SUPERHIGH = 16;         //超高亮
     BLM_SOS_WARNING = 17;       //SOS
-
-    reserved 18 to 31;    
+    BLM_COMET_FLASH = 18;       //彗星闪
+    BLM_WATERFALL_FLASH = 19;   //瀑布闪
+    reserved 20 to 31;    
 
     BLM_SPECIAL_1 = 32;     //特殊模式1
     BLM_SPECIAL_2 = 33;     //特殊模式2
@@ -141,7 +149,7 @@ enum BLE_LIGHT_CUSTOM_SUBTYPE{
 
 //自定义模式下灯组亮度参数(可能有多个灯)
 message blt_spe_lightness{
-    int32 light_num = 1;        //车灯序号(0为远光灯，1为近光灯)
+    int32 light_num = 1;        //车灯序号(0为远光灯，1为近光灯,2为主灯)
     int32 pct = 2;              //车灯亮度百分比
 }
 
@@ -150,6 +158,11 @@ message blt_mode_sup{
     BLE_LIGHT_MODE mode = 1;            //模式
     BLE_LIGHT_MODE_TYPE mode_type = 2;  //普通模式还是自定义模式
     bool enable = 3;                    //模式是否启用
+
+    message blt_mode_editable{
+        bool is_editable = 1;
+    }
+    blt_mode_editable editable = 4;                  //是否支持APP编辑
 }
 
 /******************************************************车灯自定义模式字段(仅供APP修改或者获取自定义模式参数使用,每次只能单独改一个灯)****************************************************/
@@ -253,6 +266,16 @@ message blt_bat_pct{
 }
 
 
+//刹车表情参数
+message brake_emoji_msg
+{
+    bool enable = 1;
+    bool flash = 2;
+    uint32 index = 3;
+    uint32 intensity = 4;
+}
+
+
 
 //蓝牙车灯消息综合体
 message blt_message_format{
@@ -266,12 +289,13 @@ message blt_message_format{
     blt_cus_mode_get  cus_mode_get = 7;         //要获取哪个自定义模式的参数,通过这个通知设备
     blt_cus_mode_arg  mode_arg = 8;             //车灯一个自定义模式的参数（GET）
     repeated blt_smt_cfg cfg_sup = 9;           //车灯支持的所有智能配置(含配置开关以及参数)（GET）
-    blt_smt_cfg cfg_set = 10;                    //设置一个车灯的智能配置(SET)
+    blt_smt_cfg cfg_set = 10;                   //设置一个车灯的智能配置(SET)
     blt_mode_enable  mode_set = 11;             //车灯模式禁用和开启(SET)
     blt_cus_mode_modify custom_cfg = 12;        //修改自定义模式(SET)
     blt_light_mode_cur cur_mode = 13;           //当前模式(GET和SET)
     blt_left_time left_time = 14;               //剩余时间（GET）
     blt_bat_pct bat_pct = 15;                   //电池电量(GET)
+    brake_emoji_msg brake_emoji = 16;           //刹车表情参数
 }
 
 

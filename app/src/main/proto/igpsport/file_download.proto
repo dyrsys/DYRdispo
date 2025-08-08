@@ -13,4 +13,5 @@ message file_download{
 //	optional training_data_message training_data_msg = 6;
 	reserved 5 to 6;
 	optional uint32 file_verify_val = 7;
+	optional uint32 file_crc32 = 8;
 }

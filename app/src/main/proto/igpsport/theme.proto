@@ -11,7 +11,8 @@ enum enum_operate
 	THEME_OP_LIST_GET = 1;
 	THEME_OP_SET = 2;
 	THEME_OP_USE = 3;
-	THEME_OP_DEFAULT_BG = 4;
+	THEME_OP_DEFAULT_BG = 4;		//设置背景图恢复成默认
+	THEME_OP_GET_BG = 5;			//获取背景图是否为默认
 }
 
 enum enum_theme_status
@@ -39,8 +40,11 @@ enum enum_theme_func_key{
 	THEME_FUNC_KEY_STAGE = 14;				//赛段
 	THEME_FUNC_KEY_RECORD = 15;				//个人纪录
 	THEME_FUNC_KEY_FITNESS_LEVEL = 16;		//体能水平
-	THEME_FUNC_KEY_TRAINNING_STATUS = 17;		//训练状态
-	THEME_FUNC_KEY_RECOVERY_STATUS = 18;		//恢复程度
+	THEME_FUNC_KEY_TRAINNING_STATUS = 17;	//训练状态
+	THEME_FUNC_KEY_RECOVERY_STATUS = 18;	//恢复程度
+	THEME_FUNC_KEY_GROUP_RIDE = 19;			//团队骑行
+	THEME_FUNC_KEY_OFFLINE_PLAN = 20;		//导航离线规划，位置点导航
+	THEME_FUNC_KEY_TRACK_NAVI = 21;			//轨迹导航，历史记录导航
 }
 
 //主题UI样式
@@ -66,22 +70,45 @@ enum enum_theme_height{
 	THEME_KEY_HEIGHT_4 = 4;				//行高4
 }
 
+enum enum_bg_type{
+	BG_TYPE_INVALID = 0;
+	BG_TYPE_POWERON = 1;				//开机图片
+	BG_TYPE_THEME1 = 2;					//主题1
+	BG_TYPE_THEME2 = 3;					//主题2
+	BG_TYPE_THEME3 = 4;					//主题3
+}
+
+message ui_dimension{
+	required enum_theme_width theme_ui_width = 1;
+	required enum_theme_height theme_ui_height = 2;
+}
+
 //功能信息 + 是否开启
 message theme_func_info{
 	optional enum_theme_func_key func_key = 1;
+
+	//当前的样式
 	optional bool open = 2;
 	optional enum_theme_width theme_ui_width = 3;
 	optional enum_theme_height theme_ui_height = 4;
+
+	//支持的样式
+	optional bool is_removable = 5;				//1 表示可移动 0表示不可移动
+	optional bool is_closable = 6;				//1 表示可关闭 0表示不可关闭
+	repeated ui_dimension ui = 7;
 }
 
 //主题列表信息
 message theme_infor_msg{
+	//与主题相关的信息
 	optional uint32 theme_id = 1;
 	optional uint32 theme_index = 2;				//取值0\1\2
 	optional enum_theme_status theme_status = 3;
-	repeated enum_theme_func_key func_key = 4;
+	repeated enum_theme_func_key func_key = 4;		//作废
 	optional enum_theme_uitype theme_uitype = 5;
 	optional uint32 theme_color = 6;
+
+	//与每个组件相关的信息
 	repeated theme_func_info func_info = 7;
 }
 
@@ -100,5 +127,8 @@ message theme_message{
 	
 	repeated theme_infor_msg theme_info = 3;		
 	
-	optional enum_theme_dark_mode dark_mode = 4;  
+	optional enum_theme_dark_mode dark_mode = 4;
+
+	optional enum_bg_type bg_type = 5;
+	optional uint32 is_default_bg = 6;				//1 表示默认背景图 0表示设置的背景图 
 }

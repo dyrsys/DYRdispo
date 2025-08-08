@@ -14,6 +14,7 @@ enum PERIPHERAL_FIRMWARE_SERVICE
     PFS_UNSPECIFIED = 0;
     PFS_ENTER_DFU = 1;  			//进入DFU升级
     PFS_MCU_UPDATE = 2; 			//MCU升级
+    PFS_FW_STATUS = 3;        //固件状态 （暂时未使用）
 }
 
 //-------------------------------------设备信息操作类型--------------------------------------
@@ -33,6 +34,7 @@ message peripheral_firmware_message
 	reserved 1 to 5;
 	uint32 bin_packet_size = 6;
 	bytes bin_packet_data = 7;
+  uint32 bin_total_size = 8;
 }
 
 //-----------------设备信息格式(服务类型+操作类型+子服务类型+子操作类型+数据段)------------------

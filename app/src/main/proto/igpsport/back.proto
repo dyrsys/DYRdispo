@@ -15,6 +15,7 @@ enum BACK_SERVICE_TYPE
 	enum_BACK_SERVICE_TYPE_AIR_PRESSURE = 3;	//气压服务
 	enum_BACK_SERVICE_TYPE_ELEVATION = 4;		//海拔服务
 	enum_BACK_SERVICE_TYPE_EPHEMERIS = 5;		//星历服务
+	enum_BACK_SERVICE_TYPE_TIME = 6;		//时钟服务
 }
 
 //后台服务操作类型
@@ -95,6 +96,13 @@ message ephemeris_data_message
 	optional uint32 time = 5;				//信息UTC时间
 }
 
+//时钟消息类型
+message time_data_message
+{
+	optional uint32 time = 1;				//UTC时间
+	optional int32 time_zone = 2;			//时区
+}
+
 //后台服务消息类型
 //消息格式：服务类型 + 后台服务类型 + 操作类型 + 数据段
 message back_msg{
@@ -107,7 +115,8 @@ message back_msg{
 	repeated weather_three_hour_data_memsage three_hours_msg = 6;
 
 	optional air_pressure_data_message air_pressure_msg = 7;
-	optional ephemeris_data_message ephemeris_data_msg = 8;				 
+	optional ephemeris_data_message ephemeris_data_msg = 8;
+	optional time_data_message time_msg = 9;
 }
 
 

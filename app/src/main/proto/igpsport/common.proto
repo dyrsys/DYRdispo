@@ -35,7 +35,10 @@ enum service_type_index
 	enum_SERVICE_TYPE_INDEX_ROUTE_BOOK = 23;		//电子路书
 	enum_SERVICE_TYPE_INDEX_STAGE = 24;      //赛段
     enum_SERVICE_TYPE_INDEX_TRAINING_PLAN = 25; //训练计划
-    enum_SERVICE_TYPE_INDEX_ALG_GOMORE = 26;    //GO MORE算法
+    enum_SERVICE_TYPE_INDEX_ALG_GOMORE = 26;    	//GO MORE算法
+	enum_SERVICE_TYPE_INDEX_GROUP_RIDE = 27;		//团队骑行
+	enum_SERVICE_TYPE_INDEX_CLOUD_SWITCH_DEV = 28;	//云换机
+	enum_SERVICE_TYPE_INDEX_MUSIC_CTL = 29;	        //音乐控制
 }
 
 //服务操作类型
