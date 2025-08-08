@@ -1,0 +1,73 @@
+//参照AMS协议定义：
+//https://blog.csdn.net/weixin_45534242/article/details/124363181
+//https://developer.apple.com/library/archive/documentation/CoreBluetooth/Reference/AppleMediaService_Reference/Specification/Specification.html#//apple_ref/doc/uid/TP40014716-CH1-SW7
+
+syntax = "proto2";
+
+option java_package = "nodomain.freeyourgadget.gadgetbridge.proto.igpsport";
+
+import "igpsport/common.proto";
+
+
+enum REMOTE_CMD{
+	PLAY = 0;
+	PAUSE = 1;
+	TOGGLE_PLAY_PAUSE = 2;		//暂时不用
+	NEXT_TRACK = 3;				//下一曲
+	PREVIOUS_TRACK = 4;			//上一曲
+	VOLUME_UP = 5;
+	VOLUME_DOWN = 6;
+}
+
+
+enum PLAYER_STATE{
+	PAUSED = 0;					//暂停
+	PLAYING = 1; 				//播放
+	REWINDING = 2;				//倒带，暂时不用
+	FORWARDING = 3;				//快进，暂时不用
+}
+
+message player_message{
+	optional string player_name = 1;				//播放器名称
+	optional PLAYER_STATE player_state = 2;			//播放器状态
+	optional uint32 player_rate = 3;				//播放速率，暂时不用
+	optional uint32 elapsed_time = 4;				//已用时间，单位s
+	optional uint32 volume_max = 5;					//最大音量
+	optional uint32 volume_cur = 6;					//当前音量
+}
+
+enum QUENE_PLAY_MODE{								
+	ONE_REPEAT = 0;									//单曲循环
+	ALL_REPEAT = 1;									//循环
+	SHUFFLE = 2;									//随机
+}
+
+//暂时不用
+message queue_message{								
+	optional uint32 queue_index = 1;
+	optional uint32 queue_count = 2;
+	optional QUENE_PLAY_MODE mode = 3;
+}
+
+enum MEDIA_STATUS{
+	INVALID_STATUS = 0;
+	NO_ACCESS_STATUS = 1;
+}
+
+//音轨
+message track_message{								
+	optional string artist = 1;						//艺术字姓名
+	optional string album = 2;						//唱片集，暂时不用
+	optional string title = 3;						//曲目标题
+	optional uint32 total_time = 4;					//总时间
+}
+
+message media_message{
+	required service_type_index service_type = 1[default = enum_SERVICE_TYPE_INDEX_MUSIC_CTL];
+	required SERVICE_OPERATE_TYPE operate_type = 2 [default = enum_SERVICE_OPERATE_TYPE_NONE];							
+	
+	optional player_message player_msg = 3;
+	optional queue_message queue_msg = 4;
+	optional track_message track_msg = 5;
+	optional MEDIA_STATUS status = 6;
+}

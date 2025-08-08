@@ -38,6 +38,13 @@ enum PERIPHERAL_FACTORY_SERVICE
     FAS_ENTER_FACTORY = 44; //进入工厂模式
     FAS_RADAR_TEST = 45; //雷达测试
     FAS_FACTORY_ARG = 46;	// 工厂老化按钮
+    FAS_ANT_ID = 47;            //ant id
+    FAS_CURRENT_TEST = 48;      //电流测试
+    FAS_VOID_WELDING_TEST = 49; //虚焊测试
+    FAS_MAX_LUMEN_TEST = 50;   //最高亮度测试
+    FAS_SLEEP_ENTER_TEST = 51; //休眠电流测试
+    FAS_RADAR_CALIB_FCAL = 52; //雷达校准FCAL(N)
+    FAS_RADAR_CALIB_FDECT = 53; //雷达校准FDECT(S)
 }
 
 //-------------------------------------设备信息操作类型--------------------------------------
@@ -147,6 +154,41 @@ message peripheral_factory_data_therm_vol
     int32 vol = 1;
 }
 
+//新增雷达相关测试message
+
+//ant id
+message peripheral_factory_data_ant_id
+{
+    uint32 ant_id = 1;
+}
+
+//虚焊测试相关
+message peripheral_factory_data_void_welding
+{
+    uint32 f7_reg_addr = 1;
+    uint32 channel1 = 2;
+    uint32 channel2 = 3;
+    uint32 channel3 = 4;
+    uint32 channel4 = 5;
+    uint32 lock_state = 6;
+    uint32 lock_val = 7;
+    uint32 ana_val = 8;
+}
+
+//雷达snr
+message peripheral_factory_data_radar_snr
+{
+    uint32 snr = 1;
+    uint32 signal = 2;
+    uint32 noise = 3;
+}
+
+//雷达FCAL结果
+message peripheral_factory_data_fcal_result
+{
+    bool result = 1;
+}
+
 //消息综合
 message peripheral_factory_message 
 {    
@@ -162,6 +204,10 @@ message peripheral_factory_message
     peripheral_factory_data_bsp_radar_test radar_test = 10;
     peripheral_factory_data_bsp_lsr bsp_lsr = 11;
     peripheral_factory_data_therm_vol therm_vol = 12;
+    peripheral_factory_data_ant_id ant = 13;
+    peripheral_factory_data_void_welding void_welding = 14;
+    peripheral_factory_data_radar_snr ota_data = 15;
+    peripheral_factory_data_fcal_result fcal_result = 16;
 } 
 
 //-----------------设备信息格式(服务类型+操作类型+子服务类型+子操作类型+数据段)------------------

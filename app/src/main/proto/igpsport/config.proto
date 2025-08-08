@@ -161,6 +161,7 @@ enum ALARM_TYPE
 	ALARM_TYPE_SPEED = 7;				//速度警示
 	ALARM_TYPE_WATER = 8;				//补水
 	ALARM_TYPE_FOOD = 9;				//食物
+	ALARM_TYPE_CORE_TEMP = 10;				//核心温度
 }
 
 //警示数据选择
@@ -181,7 +182,7 @@ message alarm_select_info
 //警示设置参数
 message alarm_params_set_msg{
 	required ALARM_TYPE alarm_type = 1;
-	optional uint32 value_max = 2;		//骑行时间、距离、卡路里在此设置，单位 时间：s 距离：m 卡路里：kcal 心率：bpm 踏频：rpm 速度：mm/s 功率：w	
+	optional uint32 value_max = 2;		//骑行时间、距离、卡路里在此设置，单位 时间：s 距离：m 卡路里：kcal 心率：bpm 踏频：rpm 速度：mm/s 功率：w	核心温度：摄氏度
 	optional uint32 value_min = 3;
 	required uint32 status = 4;			//开启状态 1---开启 0---关闭
 	optional ALARM_SELECT select_type = 5; //警示提醒数据选择，补水提醒可按时间，距离选择；食物提醒可按时间，距离，消耗选择。
@@ -262,6 +263,7 @@ message user_data_msg{
 	reserved 10 to 19;
 	
 	optional section_data_msg section_data = 20;		//区间配置
+	optional uint32 Personal_infor_change_time = 21;
 }
 
 /**************模式设置**************/
@@ -293,6 +295,10 @@ enum PAGE_TYPE
 	enum_PAGE_TYPE_AIPARTNER = 11;		//虚拟伙伴
 	enum_PAGE_TYPE_SEGMENT = 12;		//赛段页
 	enum_PAGE_TYPE_FITNESS = 13;		//训练效果
+	enum_PAGE_TYPE_CLIMB_MAP = 14;		//爬坡地图
+	enum_PAGE_TYPE_GROUP_RIDE_INFOR = 15; //团骑信息
+	enum_PAGE_TYPE_MUSIC = 16;			//音乐控制
+	enum_PAGE_TYPE_CAMERA = 17;			//运动相机
 }
 
 //页面配置消息类型
