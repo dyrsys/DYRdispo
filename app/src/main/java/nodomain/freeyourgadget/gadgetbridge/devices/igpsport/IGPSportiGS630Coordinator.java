@@ -33,7 +33,7 @@ public class IGPSportiGS630Coordinator extends IGPSportAbstractCoordinator {
 
     @Override
     protected Pattern getSupportedDeviceName() {
-        return Pattern.compile("iGS630|iGS630s");
+        return Pattern.compile("iGS630");
     }
 
     @Override
