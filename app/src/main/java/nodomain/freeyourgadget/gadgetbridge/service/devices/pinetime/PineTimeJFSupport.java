@@ -327,6 +327,11 @@ public class PineTimeJFSupport extends AbstractBTLESingleDeviceSupport implement
 
     @Override
     public void onNotification(NotificationSpec notificationSpec) {
+        if (notificationSpec.type == NotificationType.GENERIC_ALARM_CLOCK) {
+            sendPhoneAlarm(notificationSpec);
+            return;
+        }
+
         TransactionBuilder builder = createTransactionBuilder("notification");
 
         String message;
@@ -362,6 +367,18 @@ public class PineTimeJFSupport extends AbstractBTLESingleDeviceSupport implement
         }
 
         NewAlert alert = new NewAlert(AlertCategory.CustomHuami, 1, message);
+        AlertNotificationProfile<?> profile = new AlertNotificationProfile<>(this);
+        profile.setMaxLength(MaxNotificationLength);
+        profile.newAlert(builder, alert, OverflowStrategy.TRUNCATE);
+        builder.queue();
+    }
+
+    private void sendPhoneAlarm(NotificationSpec notificationSpec) {
+        TransactionBuilder builder = createTransactionBuilder("phonealarm");
+        // Dummy byte prefix to account for InfiniTime's headerSize=3 (2-byte ANS header + 1 padding)
+        String label = nodomain.freeyourgadget.gadgetbridge.util.StringUtils.getFirstOf(notificationSpec.title, "Alarm");
+        String message = "\0" + label;
+        NewAlert alert = new NewAlert(AlertCategory.HighPriorityAlert, 1, message);
         AlertNotificationProfile<?> profile = new AlertNotificationProfile<>(this);
         profile.setMaxLength(MaxNotificationLength);
         profile.newAlert(builder, alert, OverflowStrategy.TRUNCATE);
@@ -432,7 +449,17 @@ public class PineTimeJFSupport extends AbstractBTLESingleDeviceSupport implement
 
     @Override
     public void onDeleteNotification(int id) {
+    }
 
+    private void handleAlarmResponse(byte action) {
+        android.content.Context context = getContext();
+        if (action == 0x00) {
+            context.sendBroadcast(new Intent(nodomain.freeyourgadget.gadgetbridge.externalevents.AlarmClockReceiver.ALARM_DISMISS_ACTION));
+            context.sendBroadcast(new Intent("com.google.android.deskclock.action.ALARM_DISMISS"));
+        } else if (action == 0x01) {
+            context.sendBroadcast(new Intent(nodomain.freeyourgadget.gadgetbridge.externalevents.AlarmClockReceiver.ALARM_SNOOZE_ACTION));
+            context.sendBroadcast(new Intent("com.google.android.deskclock.action.ALARM_SNOOZE"));
+        }
     }
 
     @Override
@@ -749,6 +776,10 @@ public class PineTimeJFSupport extends AbstractBTLESingleDeviceSupport implement
             evaluateGBDeviceEvent(deviceEventMusicControl);
             return true;
         } else if (characteristicUUID.equals(PineTimeJFConstants.UUID_CHARACTERISTIC_ALERT_NOTIFICATION_EVENT)) {
+            if (value.length >= 2 && value[0] == 0x01) {
+                handleAlarmResponse(value[1]);
+                return true;
+            }
             GBDeviceEventCallControl deviceEventCallControl = new GBDeviceEventCallControl();
             switch (value[0]) {
                 case 0:
