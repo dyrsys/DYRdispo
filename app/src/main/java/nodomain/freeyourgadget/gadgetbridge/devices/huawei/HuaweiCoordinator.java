@@ -159,6 +159,7 @@ public abstract class HuaweiCoordinator extends AbstractDeviceCoordinator {
         if (getConnectionType() == ConnectionType.BLE) {
             settings.add(R.xml.devicesettings_miband6_new_protocol);
         }
+        settings.add(R.xml.devicesettings_force_encryption);
         return ArrayUtils.toPrimitive(settings.toArray(new Integer[0]));
     }
 
