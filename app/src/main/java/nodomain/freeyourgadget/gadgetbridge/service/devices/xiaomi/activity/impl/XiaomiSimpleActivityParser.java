@@ -152,7 +152,17 @@ public class XiaomiSimpleActivityParser {
             }
         }
 
-        summaryData.setHasGps(summary.getRawDetailsPath() != null);
+        // hasGps is set by WorkoutGpsParser when a GPS_TRACK file is parsed.
+        // Preserve a previously-set true if a GPS_TRACK file already arrived.
+        boolean hasGps = false;
+        final String prevSummaryDataJson = summary.getSummaryData();
+        if (prevSummaryDataJson != null) {
+            final ActivitySummaryData prev = ActivitySummaryData.fromJson(prevSummaryDataJson);
+            if (prev != null && prev.hasGps()) {
+                hasGps = true;
+            }
+        }
+        summaryData.setHasGps(hasGps);
         summary.setSummaryData(summaryData.toString());
     }
 
