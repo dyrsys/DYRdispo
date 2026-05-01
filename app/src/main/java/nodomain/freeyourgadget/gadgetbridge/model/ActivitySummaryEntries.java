@@ -163,6 +163,7 @@ public class ActivitySummaryEntries {
     public static final String STROKE_AVG_PER_SECOND = "averageStrokesPerSecond";
     public static final String STROKE_RATE_AVG = "avgStrokeRate";
     public static final String STROKE_RATE_MAX = "maxStrokeRate";
+    public static final String STROKE_RATE_MIN = "minStrokeRate";
     public static final String STROKES = "strokes";
 
     public static final String JUMP_RATE_AVG = "avgJumpRate";
@@ -188,7 +189,16 @@ public class ActivitySummaryEntries {
     public static final String WORKOUT_LOAD = "currentWorkoutLoad";
     public static final String MAXIMUM_OXYGEN_UPTAKE = "maximumOxygenUptake";
     public static final String RECOVERY_TIME = "recoveryTime";
+    public static final String RECOVERY_VALUE = "recoveryValue";
     public static final String RECOVERY_HR = "recoveryHr";
+    public static final String VITALITY_GAIN = "vitality_gain";
+    public static final String THROWS = "throwsCount";
+    public static final String THROWS_LOW = "throwsLow";
+    public static final String THROWS_MEDIUM = "throwsMedium";
+    public static final String THROWS_HIGH = "throwsHigh";
+    public static final String DISTANCE_GOAL = "configuredDistanceGoal";
+    public static final String DISTANCE_GOAL_PERCENT = "distanceGoalPercent";
+    public static final String DISTANCE_METERS_CALIBRATED = "distanceMetersCalibrated";
     public static final String FLUID_CONSUMED = "fluid_consumed";
     public static final String ESTIMATED_SWEAT_LOSS = "estimatedSweatLoss";
     public static final String LACTATE_THRESHOLD_HR = "lactateThresholdHeartRate";
@@ -256,6 +266,8 @@ public class ActivitySummaryEntries {
     public static final String UNIT_JOULE = "unit_joule";
     public static final String UNIT_MINUTES_PER_100_METERS = "minutes_100m";
     public static final String UNIT_SECONDS_PER_100_METERS = "seconds_100m";
+    public static final String UNIT_MINUTES_PER_500_METERS = "minutes_500m";
+    public static final String UNIT_SECONDS_PER_500_METERS = "seconds_500m";
     public static final String UNIT_MINUTES_PER_100_YARDS = "minutes_100yd";
     public static final String UNIT_SECONDS_PER_100_YARDS = "seconds_100yd";
     public static final String UNIT_NAUTICAL_MILES = "nautical_miles";
@@ -280,6 +292,7 @@ public class ActivitySummaryEntries {
     public static final String GROUP_OTHER = "Other";
     public static final String GROUP_HEART_RATE_ZONES = "HeartRateZones";
     public static final String GROUP_STROKES = "Strokes";
+    public static final String GROUP_THROWS = "Throws";
     public static final String GROUP_JUMPS = "Jumps";
     public static final String GROUP_CYCLING = "cycling";
     public static final String GROUP_SWIMMING = "Swimming";

@@ -139,13 +139,19 @@ public class XiaomiSimpleActivityParser {
                     final int zoneColor = zone.getValue();
                     final int zoneTime = Objects.requireNonNull(hrZones.get(zoneKey)).intValue();
 
+                    final int resolvedColor;
+                    if (zoneColor != 0 && GBApplication.getContext() != null) {
+                        resolvedColor = GBApplication.getContext().getResources().getColor(zoneColor);
+                    } else {
+                        resolvedColor = 0;
+                    }
                     summaryData.add(
                             zoneKey,
                             new ActivitySummaryProgressEntry(
                                     zoneTime,
                                     UNIT_SECONDS,
                                     ((100 * zoneTime) / totalTime),
-                                    zoneColor != 0 ? GBApplication.getContext().getResources().getColor(zoneColor) : 0
+                                    resolvedColor
                             )
                     );
                 }

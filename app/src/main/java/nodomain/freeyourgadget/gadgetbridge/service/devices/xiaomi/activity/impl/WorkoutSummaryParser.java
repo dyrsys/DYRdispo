@@ -28,7 +28,9 @@ import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.CADENCE_MAX;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.CALORIES_BURNT;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.CALORIES_TOTAL;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.DISTANCE_GOAL;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.DISTANCE_METERS;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.DISTANCE_METERS_CALIBRATED;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.ELEVATION_GAIN;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.ELEVATION_LOSS;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.HR_AVG;
@@ -49,6 +51,7 @@ import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.PACE_MAX;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.PACE_MIN;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.RECOVERY_TIME;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.RECOVERY_VALUE;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.SPEED_AVG;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.SPEED_MAX;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.STEPS;
@@ -57,6 +60,10 @@ import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.STEP_RATE_MAX;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.STROKES;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.STROKE_RATE_AVG;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.STROKE_RATE_MAX;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.THROWS_HIGH;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.THROWS_LOW;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.THROWS_MEDIUM;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.JUMPS;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.JUMP_RATE_AVG;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.JUMP_RATE_MAX;
@@ -88,6 +95,7 @@ import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.UNIT_JUMPS;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.UNIT_JUMPS_PER_MINUTE;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.UNIT_UNIX_EPOCH_SECONDS;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.VITALITY_GAIN;
 import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.WORKOUT_LOAD;
 import static nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.activity.impl.XiaomiSimpleActivityParser.XIAOMI_WORKOUT_TYPE;
 
@@ -307,7 +315,16 @@ public class WorkoutSummaryParser extends XiaomiActivityParser implements Activi
             builder.addShort(WORKOUT_LOAD, UNIT_NONE);
             builder.addUnknown(1);
             if (version > 7) {
-                builder.addByte("vitality_gain", UNIT_NONE);
+                builder.addByte(VITALITY_GAIN, UNIT_NONE);
+            }
+            if (version >= 10) {
+                // Frisbee throw counts (verified from a v10 frisbee workout: 105/93/7
+                // matches user-reported low/medium/high; total 205 == sum of three).
+                // Bytes 90-104 of the data area are zero in the captured file.
+                builder.addUnknown(15);
+                builder.addShort(THROWS_LOW, UNIT_NONE);
+                builder.addShort(THROWS_MEDIUM, UNIT_NONE);
+                builder.addShort(THROWS_HIGH, UNIT_NONE);
             }
         }
         return builder.build();
@@ -374,7 +391,7 @@ public class WorkoutSummaryParser extends XiaomiActivityParser implements Activi
         //builder.addInt("hrZoneFatBurn2", UNIT_SECONDS);
         //builder.addInt("hrZoneWarmUp2", UNIT_SECONDS);
         //builder.addUnknown(16);
-        //builder.addShort("vitality_gain", UNIT_NONE);
+        //builder.addShort(VITALITY_GAIN, UNIT_NONE);
         //builder.addShort("training_load2", UNIT_NONE);
         //builder.addShort("recovery_time2", UNIT_HOURS);
 
@@ -657,7 +674,7 @@ public class WorkoutSummaryParser extends XiaomiActivityParser implements Activi
         builder.addUnknown(8);
         builder.addShort("configuredLengthsGoal", UNIT_NONE);
         builder.addUnknown(13);
-        builder.addByte("vitality_gain", UNIT_NONE);
+        builder.addByte(VITALITY_GAIN, UNIT_NONE);
 
         return builder.build();
     }
@@ -731,9 +748,18 @@ public class WorkoutSummaryParser extends XiaomiActivityParser implements Activi
         builder.addByte(HR_AVG, UNIT_BPM);
         builder.addByte(HR_MAX, UNIT_BPM);
         builder.addByte(HR_MIN, UNIT_BPM);
-        builder.addUnknown(7);
-        if (version > 4) {
-            builder.addUnknown(1);
+        if (version >= 7) {
+            // Verified across three rowing v7 SUMMARY files:
+            //   aerobic effect: 3.4 / 3.5 / 3.0
+            //   recovery (hours): 23 / 28 / 44
+            builder.addFloat(TRAINING_EFFECT_AEROBIC, UNIT_NONE);
+            builder.addUnknown(2);
+            builder.addShort(RECOVERY_TIME, UNIT_HOURS);
+        } else {
+            builder.addUnknown(7);
+            if (version > 4) {
+                builder.addUnknown(1);
+            }
         }
         builder.addInt(HR_ZONE_EXTREME, UNIT_SECONDS);
         builder.addInt(HR_ZONE_ANAEROBIC, UNIT_SECONDS);
@@ -743,7 +769,22 @@ public class WorkoutSummaryParser extends XiaomiActivityParser implements Activi
         builder.addUnknown(2);
         builder.addInt(STROKES, UNIT_STROKES);
         builder.addInt(STROKE_RATE_AVG, UNIT_STROKES_PER_MINUTE);
-        builder.addUnknown(4);   // STROKE_RATE_MAX, UNIT_STROKES_PER_MINUTE
+        if (version >= 7) {
+            // Verified across three rowing v7 SUMMARY files:
+            //   stroke rate max: 71 / 41 / 53
+            //   anaerobic effect: 0.4 / 1.1 / 1.9
+            //   workout load: 69 / 77 / 39
+            //   vitality gain: 0 / 0 / 10
+            builder.addInt(STROKE_RATE_MAX, UNIT_STROKES_PER_MINUTE);  // 68-71
+            builder.addUnknown(17);   // 72-88
+            builder.addFloat(TRAINING_EFFECT_ANAEROBIC, UNIT_NONE);    // 89-92
+            builder.addUnknown(11);                                    // 93-103
+            builder.addShort(WORKOUT_LOAD, UNIT_NONE);                 // 104-105
+            builder.addUnknown(1);                                     // 106
+            builder.addByte(VITALITY_GAIN, UNIT_NONE);                 // 107
+        } else {
+            builder.addUnknown(4);   // STROKE_RATE_MAX, UNIT_STROKES_PER_MINUTE
+        }
         return builder.build();
     }
 
@@ -802,6 +843,29 @@ public class WorkoutSummaryParser extends XiaomiActivityParser implements Activi
         builder.addInt(HR_ZONE_AEROBIC, UNIT_SECONDS);
         builder.addInt(HR_ZONE_FAT_BURN, UNIT_SECONDS);
         builder.addInt(HR_ZONE_WARM_UP, UNIT_SECONDS);
+        if (version >= 11) {
+            // Trailing zone identified empirically from v11 SUMMARY files. Field positions
+            // verified across four treadmill workouts:
+            //   distance goal:   4000 / 4000 / 2500 / 3000 m  (matches user-set goals)
+            //   recovery value:  1.8 / 1.5 / 0.0 / 1.6        (Xiaomi "Recovery" 0-5 score)
+            //   workout load:    104 / 88 / 25 / 67           (Xiaomi training-load score)
+            //   vitality gain:   12 / 0 / 13 / 0              (vitality points awarded)
+            builder.addUnknown(2);     // possibly stride/step length avg, varies
+            builder.addUnknown(4);     // unknown int, varies (~activeSeconds-related)
+            builder.addFloat(RECOVERY_VALUE, UNIT_NONE);
+            builder.addUnknown(5);     // 1 unknown + workout-type short + 2 unknown
+            builder.addInt("configuredTimeGoal", UNIT_SECONDS);
+            builder.addShort("configuredCaloriesGoal", UNIT_KCAL);
+            builder.addInt(DISTANCE_GOAL, UNIT_METERS);
+            builder.addUnknown(10);
+            // Post-calibration distance — when nonzero, displaces the raw DISTANCE_METERS
+            // for display. Verified: 4500 (raw 4479) and 4000 (raw 3934). Zero when no
+            // calibration was applied for that workout.
+            builder.addInt(DISTANCE_METERS_CALIBRATED, UNIT_METERS);
+            builder.addShort(WORKOUT_LOAD, UNIT_NONE);
+            builder.addUnknown(15);
+            builder.addByte(VITALITY_GAIN, UNIT_NONE);
+        }
 
         return builder.build();
     }
@@ -898,7 +962,7 @@ public class WorkoutSummaryParser extends XiaomiActivityParser implements Activi
             builder.addInt("configuredJumpsGoal", UNIT_JUMPS);
             builder.addShort(WORKOUT_LOAD, UNIT_NONE);
             builder.addUnknown(1);
-            builder.addByte("vitality_gain", UNIT_NONE); // vitality, UNIT_NONE
+            builder.addByte(VITALITY_GAIN, UNIT_NONE); // vitality, UNIT_NONE
         }
 
         return builder.build();
