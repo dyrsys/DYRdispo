@@ -40,6 +40,7 @@ import nodomain.freeyourgadget.gadgetbridge.export.AutoGpxExporter;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityKind;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityPoint;
+import nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryData;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityTrack;
 import nodomain.freeyourgadget.gadgetbridge.model.GPSCoordinate;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.activity.XiaomiActivityFileFetcher;
@@ -111,6 +112,7 @@ public class WorkoutGpsParser extends XiaomiActivityParser {
                 final GPSCoordinate gpsc = new GPSCoordinate(longitude, latitude);
                 gpsc.setHdop(hdop);
                 ap.setLocation(gpsc);
+                ap.setSpeed(speed);
 
                 activityTrack.addTrackPoint(ap);
                 LOG.trace("ActivityPoint: ts={} lon={} lat={} hdop={} speed={}", ts, longitude, latitude, hdop, speed);
@@ -148,6 +150,18 @@ public class WorkoutGpsParser extends XiaomiActivityParser {
             if (rawBytesFile != null) {
                 summary.setRawDetailsPath(rawBytesFile.getAbsolutePath());
             }
+
+            // Mark hasGps=true so the generic UI shows the GPS canvas. The summary parser
+            // (XiaomiSimpleActivityParser) preserves this flag if it runs after this parser.
+            final String prevSummaryDataJson = summary.getSummaryData();
+            final ActivitySummaryData summaryData = prevSummaryDataJson != null
+                    ? ActivitySummaryData.fromJson(prevSummaryDataJson)
+                    : new ActivitySummaryData();
+            if (summaryData != null) {
+                summaryData.setHasGps(true);
+                summary.setSummaryData(summaryData.toString());
+            }
+
             session.getBaseActivitySummaryDao().insertOrReplace(summary);
         } catch (final Exception e) {
             GB.toast(context, "Error saving workout gps", Toast.LENGTH_LONG, GB.ERROR, e);

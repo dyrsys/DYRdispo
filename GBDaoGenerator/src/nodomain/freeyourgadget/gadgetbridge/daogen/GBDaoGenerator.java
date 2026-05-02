@@ -76,7 +76,7 @@ public class GBDaoGenerator {
             outputDir.mkdirs();
         }
 
-        final Schema schema = new Schema(130, MAIN_PACKAGE + ".entities");
+        final Schema schema = new Schema(131, MAIN_PACKAGE + ".entities");
 
         final List<Entity> sampleProvidersToGenerate = new LinkedList<>();
 
@@ -108,6 +108,7 @@ public class GBDaoGenerator {
         addHuamiSleepRespiratoryRateSample(schema, user, device);
         addHuamiSleepSessionSample(schema, user, device);
         addXiaomiActivitySample(schema, user, device);
+        addXiaomiActivityFile(schema, user, device);
         addXiaomiSleepTimeSamples(schema, user, device);
         sampleProvidersToGenerate.add(addHeartPulseSamples(schema, user, device));
         sampleProvidersToGenerate.add(addHeartRrIntervalSamples(schema, user, device));
@@ -564,6 +565,36 @@ public class GBDaoGenerator {
         activitySample.addIntProperty("activeCalories").notNull().codeBeforeGetterAndSetter(OVERRIDE);
         activitySample.addIntProperty("energy").notNull();
         return activitySample;
+    }
+
+    private static Entity addXiaomiActivityFile(Schema schema, Entity user, Entity device) {
+        final Entity entity = addEntity(schema, "XiaomiActivityFile");
+        entity.implementsSerializable();
+        entity.setJavaDoc("Index of raw Xiaomi activity files dumped to disk (SUMMARY/DETAILS/GPS_TRACK).");
+        entity.addIdProperty().autoincrement();
+        final Property deviceId = entity.addLongProperty("deviceId").notNull().getProperty();
+        entity.addToOne(device, deviceId);
+        final Property userId = entity.addLongProperty("userId").notNull().getProperty();
+        entity.addToOne(user, userId);
+        final Property timestamp = entity.addLongProperty("timestamp").notNull().getProperty();
+        final Property type = entity.addIntProperty("type").notNull().getProperty();
+        final Property subtype = entity.addIntProperty("subtype").notNull().getProperty();
+        final Property detailType = entity.addIntProperty("detailType").notNull().getProperty();
+        entity.addIntProperty("timezone").notNull();
+        entity.addIntProperty("version").notNull();
+        entity.addStringProperty("filePath").notNull();
+
+        final Index indexUnique = new Index();
+        indexUnique.addProperty(deviceId);
+        indexUnique.addProperty(userId);
+        indexUnique.addProperty(timestamp);
+        indexUnique.addProperty(type);
+        indexUnique.addProperty(subtype);
+        indexUnique.addProperty(detailType);
+        indexUnique.makeUnique();
+        entity.addIndex(indexUnique);
+
+        return entity;
     }
 
     private static Entity addXiaomiSleepTimeSamples(Schema schema, Entity user, Entity device) {

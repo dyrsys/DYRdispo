@@ -35,7 +35,14 @@ import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
 
+import nodomain.freeyourgadget.gadgetbridge.GBApplication;
 import nodomain.freeyourgadget.gadgetbridge.R;
+import nodomain.freeyourgadget.gadgetbridge.database.DBHandler;
+import nodomain.freeyourgadget.gadgetbridge.database.DBHelper;
+import nodomain.freeyourgadget.gadgetbridge.entities.DaoSession;
+import nodomain.freeyourgadget.gadgetbridge.entities.Device;
+import nodomain.freeyourgadget.gadgetbridge.entities.User;
+import nodomain.freeyourgadget.gadgetbridge.entities.XiaomiActivityFile;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.service.btle.BLETypeConversions;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.XiaomiPreferences;
@@ -233,8 +240,32 @@ public class XiaomiActivityFileFetcher {
             final OutputStream outputStream = new FileOutputStream(outputFile);
             outputStream.write(bytes);
             outputStream.close();
+
+            registerActivityFile(fileId, outputFile);
         } catch (final Exception e) {
             LOG.error("Failed to dump bytes to storage", e);
+        }
+    }
+
+    private void registerActivityFile(final XiaomiActivityFileId fileId, final File outputFile) {
+        final GBDevice gbDevice = mHealthService.getSupport().getDevice();
+        try (DBHandler dbh = GBApplication.acquireDB()) {
+            final DaoSession session = dbh.getDaoSession();
+            final Device dbDevice = DBHelper.getDevice(gbDevice, session);
+            final User user = DBHelper.getUser(session);
+            final XiaomiActivityFile entry = new XiaomiActivityFile();
+            entry.setDeviceId(dbDevice.getId());
+            entry.setUserId(user.getId());
+            entry.setTimestamp(fileId.getTimestamp().getTime() / 1000L);
+            entry.setType(fileId.getTypeCode());
+            entry.setSubtype(fileId.getSubtypeCode());
+            entry.setDetailType(fileId.getDetailTypeCode());
+            entry.setTimezone(fileId.getTimezone());
+            entry.setVersion(fileId.getVersion());
+            entry.setFilePath(outputFile.getAbsolutePath());
+            session.getXiaomiActivityFileDao().insertOrReplace(entry);
+        } catch (final Exception e) {
+            LOG.warn("Failed to register XiaomiActivityFile row for {}", fileId, e);
         }
     }
 }
