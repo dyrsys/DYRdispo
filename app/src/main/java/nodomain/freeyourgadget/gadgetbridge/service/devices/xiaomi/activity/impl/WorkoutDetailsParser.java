@@ -17,7 +17,6 @@
 package nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.activity.impl;
 
 import android.content.Context;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
@@ -31,15 +30,6 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-import nodomain.freeyourgadget.gadgetbridge.GBApplication;
-import nodomain.freeyourgadget.gadgetbridge.database.DBHandler;
-import nodomain.freeyourgadget.gadgetbridge.database.DBHelper;
-import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCoordinator;
-import nodomain.freeyourgadget.gadgetbridge.devices.SampleProvider;
-import nodomain.freeyourgadget.gadgetbridge.entities.BaseActivitySummary;
-import nodomain.freeyourgadget.gadgetbridge.entities.DaoSession;
-import nodomain.freeyourgadget.gadgetbridge.entities.Device;
-import nodomain.freeyourgadget.gadgetbridge.entities.User;
 import nodomain.freeyourgadget.gadgetbridge.entities.XiaomiActivitySample;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityPoint;
@@ -65,47 +55,9 @@ public class WorkoutDetailsParser extends XiaomiActivityParser {
 
     @Override
     public boolean parse(final Context context, final GBDevice gbDevice, final XiaomiActivityFileId fileId, final byte[] bytes) {
-        final List<WorkoutDetailRecord> records = parseBytes(fileId, bytes);
-        if (records == null) {
-            return false;
-        }
-
-        try (DBHandler handler = GBApplication.acquireDB()) {
-            final DaoSession session = handler.getDaoSession();
-            final DeviceCoordinator coordinator = gbDevice.getDeviceCoordinator();
-            @SuppressWarnings("unchecked")
-            final SampleProvider<XiaomiActivitySample> sampleProvider =
-                    (SampleProvider<XiaomiActivitySample>) coordinator.getSampleProvider(gbDevice, session);
-            final Device device = DBHelper.getDevice(gbDevice, session);
-            final User user = DBHelper.getUser(session);
-
-            final BaseActivitySummary summary = findOrCreateBaseActivitySummary(session, device, user, fileId);
-            final int rawKind = summary.getActivityKind();
-
-            final XiaomiActivitySample[] samples = new XiaomiActivitySample[records.size()];
-            for (int i = 0; i < records.size(); i++) {
-                final WorkoutDetailRecord r = records.get(i);
-                final XiaomiActivitySample sample = new XiaomiActivitySample();
-                sample.setTimestamp(r.ts);
-                sample.setHeartRate(r.hr);
-                if (r.steps != null) sample.setSteps(r.steps);
-                if (r.spo2 != null) sample.setSpo2(r.spo2);
-                sample.setDevice(device);
-                sample.setUser(user);
-                sample.setProvider(sampleProvider);
-                sample.setRawKind(rawKind);
-                samples[i] = sample;
-            }
-
-            LOG.debug("Saving {} workout detail samples to DB", samples.length);
-            sampleProvider.addGBActivitySamples(samples);
-
-            return true;
-        } catch (final Exception e) {
-            GB.toast(context, "Error saving workout detail samples", Toast.LENGTH_LONG, GB.ERROR, e);
-            LOG.error("Error saving workout detail samples", e);
-            return false;
-        }
+        // DETAILS files are not persisted to the sample table — XiaomiActivityTrackProvider
+        // re-parses the raw bytes on demand. Returning success here just acks the file.
+        return parseBytes(fileId, bytes) != null;
     }
 
     /**

@@ -586,7 +586,6 @@ public class GBDaoGenerator {
 
         final Index indexUnique = new Index();
         indexUnique.addProperty(deviceId);
-        indexUnique.addProperty(userId);
         indexUnique.addProperty(timestamp);
         indexUnique.addProperty(type);
         indexUnique.addProperty(subtype);
