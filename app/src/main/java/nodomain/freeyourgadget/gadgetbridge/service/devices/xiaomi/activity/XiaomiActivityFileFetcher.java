@@ -241,14 +241,20 @@ public class XiaomiActivityFileFetcher {
             outputStream.write(bytes);
             outputStream.close();
 
-            registerActivityFile(fileId, outputFile);
+            registerActivityFile(mHealthService.getSupport().getDevice(), fileId, outputFile);
         } catch (final Exception e) {
             LOG.error("Failed to dump bytes to storage", e);
         }
     }
 
-    private void registerActivityFile(final XiaomiActivityFileId fileId, final File outputFile) {
-        final GBDevice gbDevice = mHealthService.getSupport().getDevice();
+    /**
+     * Insert / update the XIAOMI_ACTIVITY_FILE row pointing at the on-disk raw bytes.
+     * Called from both initial fetch (dump) and dev-options reprocess so registry stays
+     * in sync with what's on disk after DB import / restore.
+     */
+    public static void registerActivityFile(final GBDevice gbDevice,
+                                            final XiaomiActivityFileId fileId,
+                                            final File outputFile) {
         try (DBHandler dbh = GBApplication.acquireDB()) {
             final DaoSession session = dbh.getDaoSession();
             final Device dbDevice = DBHelper.getDevice(gbDevice, session);
