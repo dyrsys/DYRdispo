@@ -125,7 +125,8 @@ public class WorkoutGpsParser extends XiaomiActivityParser {
     @Override
     public boolean parse(final Context context, final GBDevice gbDevice, final XiaomiActivityFileId fileId, final byte[] bytes) {
         final ActivityTrack activityTrack = getActivityTrack(fileId, bytes);
-        if (activityTrack == null) {
+        if (activityTrack == null || activityTrack.getAllPoints().isEmpty()) {
+            // No usable GPS track — leave rawDetailsPath unset so hasGps stays false.
             return false;
         }
 
