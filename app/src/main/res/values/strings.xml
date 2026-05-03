@@ -2756,6 +2756,13 @@
     <string name="lactateThresholdHeartRate">Lactate Threshold Heart Rate</string>
     <string name="recoveryTime">Recovery Time</string>
     <string name="recoveryHr">Recovery Heart Rate</string>
+    <string name="workout_throws_count">Throws</string>
+    <string name="workout_throws_low">Low Intensity Throws</string>
+    <string name="workout_throws_medium">Medium Intensity Throws</string>
+    <string name="workout_throws_high">High Intensity Throws</string>
+    <string name="workout_distance_goal">Distance Goal</string>
+    <string name="workout_distance_goal_percent">Distance Goal Reached</string>
+    <string name="workout_distance_meters_calibrated">Calibrated Distance</string>
     <string name="ratingOfPerceivedExertion">Rate of Perceived Exertion</string>
     <string name="averageStride">Average Stride</string>
     <string name="maxStride">Max Stride</string>
