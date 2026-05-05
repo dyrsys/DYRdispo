@@ -31,6 +31,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
@@ -255,6 +256,11 @@ public class XiaomiActivityFileFetcher {
     public static void registerActivityFile(final GBDevice gbDevice,
                                             final XiaomiActivityFileId fileId,
                                             final File outputFile) {
+        final Date ts = fileId.getTimestamp();
+        if (ts == null) {
+            LOG.warn("Skipping activity file registration - null timestamp for {}", fileId);
+            return;
+        }
         try (DBHandler dbh = GBApplication.acquireDB()) {
             final DaoSession session = dbh.getDaoSession();
             final Device dbDevice = DBHelper.getDevice(gbDevice, session);
@@ -262,7 +268,7 @@ public class XiaomiActivityFileFetcher {
             final XiaomiActivityFile entry = new XiaomiActivityFile();
             entry.setDeviceId(dbDevice.getId());
             entry.setUserId(user.getId());
-            entry.setTimestamp(fileId.getTimestamp().getTime() / 1000L);
+            entry.setTimestamp(ts.getTime() / 1000L);
             entry.setType(fileId.getTypeCode());
             entry.setSubtype(fileId.getSubtypeCode());
             entry.setDetailType(fileId.getDetailTypeCode());

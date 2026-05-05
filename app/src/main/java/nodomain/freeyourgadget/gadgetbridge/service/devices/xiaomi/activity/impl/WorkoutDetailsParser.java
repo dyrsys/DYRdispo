@@ -43,7 +43,8 @@ public class WorkoutDetailsParser extends XiaomiActivityParser {
 
     /** Per-record output of {@link #parseBytes}. Fields are nullable when the version
      *  format does not encode them. Decoupled from {@link XiaomiActivitySample} so parsed
-     *  metrics never touch the sample table — provider re-parses raw bytes on demand. */
+     *  metrics never touch the sample table — {@link nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.activity.XiaomiActivityTrackProvider}
+     *  re-parses raw bytes on demand. */
     public static final class WorkoutDetailRecord {
         public int ts;
         public int hr;
@@ -61,8 +62,8 @@ public class WorkoutDetailsParser extends XiaomiActivityParser {
     }
 
     /**
-     * Build an ActivityTrack from DETAILS binary data for non-GPS workouts.
-     * ActivityPoints carry HR, cadence, and (v6) speed but no GPS location.
+     * Build an {@link ActivityTrack} from DETAILS binary data for non-GPS workouts.
+     * {@link ActivityPoint}s carry HR, cadence, and (v6) speed but no GPS location.
      * Returns null on parse failure or if there are no records.
      */
     @Nullable
@@ -97,8 +98,9 @@ public class WorkoutDetailsParser extends XiaomiActivityParser {
     }
 
     /** Apply parsed DETAILS metrics onto pre-built track points (e.g. GPS points) by
-     *  matching unix-second timestamps. Used by XiaomiActivityTrackProvider when a workout
-     *  has both GPS_TRACK and DETAILS files. */
+     *  matching unix-second timestamps. Used by
+     *  {@link nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.activity.XiaomiActivityTrackProvider}
+     *  when a workout has both GPS_TRACK and DETAILS files. */
     public static void mergeOntoPoints(final List<ActivityPoint> points,
                                        final XiaomiActivityFileId fileId,
                                        final byte[] bytes) {

@@ -22,8 +22,10 @@ import nodomain.freeyourgadget.gadgetbridge.entities.User;
 import nodomain.freeyourgadget.gadgetbridge.entities.XiaomiActivityFile;
 import nodomain.freeyourgadget.gadgetbridge.entities.XiaomiActivityFileDao;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
+import nodomain.freeyourgadget.gadgetbridge.model.ActivityPoint;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityTrack;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityTrackProvider;
+import nodomain.freeyourgadget.gadgetbridge.model.GPSCoordinate;
 import nodomain.freeyourgadget.gadgetbridge.model.GpxActivityTrackProvider;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.activity.impl.WorkoutDetailsParser;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.activity.impl.WorkoutGpsParser;
@@ -81,20 +83,44 @@ public class XiaomiActivityTrackProvider implements ActivityTrackProvider {
 
         if (gpsFile != null) {
             final ActivityTrack track = parseGps(gpsFile);
-            if (track != null && !track.getAllPoints().isEmpty()) {
+            if (track != null && hasAnyNonNullIslandLocation(track)) {
                 if (detailsFile != null) {
                     mergeDetails(track, detailsFile);
                 }
                 return track;
             }
-            // Empty GPS track (e.g. indoor session that produced a 13-byte placeholder) —
-            // fall through to the DETAILS-only path so we still surface HR / cadence samples.
+            // Empty or all-Null-Island GPS track (e.g. indoor session that produced a
+            // 13-byte placeholder, or a workout that never acquired a fix) — fall through
+            // to the DETAILS-only path so we still surface HR / cadence samples.
         }
 
         if (detailsFile != null) {
             return parseDetailsAsTrack(detailsFile);
         }
         return new GpxActivityTrackProvider().getActivityTrack(summary);
+    }
+
+    private static boolean hasAnyNonNullIslandLocation(final ActivityTrack track) {
+        for (final ActivityPoint p : track.getAllPoints()) {
+            if (hasNonNullIslandLocation(p)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Some indoor activities record all points with fake Null Island (0°N 0°E) position.
+    private static boolean hasNonNullIslandLocation(final ActivityPoint point) {
+        if (point != null) {
+            final GPSCoordinate location = point.getLocation();
+            if (location != null) {
+                final double lat = location.getLatitude();
+                final double lon = location.getLongitude();
+                // test for any value other than NaN and 0.0
+                return (lat == lat && lat != 0.0) || (lon == lon && lon != 0.0);
+            }
+        }
+        return false;
     }
 
     @Nullable
