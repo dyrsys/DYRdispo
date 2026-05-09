@@ -49,14 +49,14 @@ public class GenericMetricSampleProvider extends AbstractTimeSampleProvider<Gene
     }
 
     @NonNull
-    public static List<? extends MetricSample> getMetricSamples(final @NonNull DBHandler db, final @NonNull GBDevice device, int tsFrom, int tsTo, @NonNull MetricSample.Metric metric) {
+    public static List<? extends MetricSample> getMetricSamples(final @NonNull DBHandler db, final @NonNull GBDevice device, @NonNull MetricSample.Metric metric, long tsFromMillis, long tsToMillis) {
         final DeviceCoordinator coordinator = device.getDeviceCoordinator();
         final GenericMetricSampleProvider sampleProvider = coordinator.getMetricsSampleProvider(device, db.getDaoSession());
         if (sampleProvider == null) {
             LOG.warn("Device {} does not implement MetricSample", device);
             return new ArrayList<>();
         }
-        final List<? extends MetricSample> samples = sampleProvider.getAllSamples(metric, tsFrom * 1000L, tsTo * 1000L);
+        final List<? extends MetricSample> samples = sampleProvider.getAllSamples(metric, tsFromMillis, tsToMillis);
         return samples;
     }
 
@@ -105,11 +105,17 @@ public class GenericMetricSampleProvider extends AbstractTimeSampleProvider<Gene
     }
 
     public static boolean supportsMetrics(@NonNull GBDevice device, @NonNull MetricSample.Metric metric) {
-        DeviceCoordinator coordinator = device.getDeviceCoordinator();
-        Set<MetricSample.Metric> supported = coordinator.supportsMetrics(device);
+        Set<MetricSample.Metric> supported = supportsMetrics(device);
         boolean supports = supported.contains(metric);
         return supports;
     }
+
+    public static Set<MetricSample.Metric> supportsMetrics(@NonNull GBDevice device) {
+        DeviceCoordinator coordinator = device.getDeviceCoordinator();
+        Set<MetricSample.Metric> supported = coordinator.supportsMetrics(device);
+        return supported;
+    }
+
 
     @NonNull
     @Override

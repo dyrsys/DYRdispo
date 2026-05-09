@@ -21,7 +21,6 @@ import android.database.sqlite.SQLiteDatabase;
 import nodomain.freeyourgadget.gadgetbridge.database.DBUpdateScript;
 import nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao;
 import nodomain.freeyourgadget.gadgetbridge.model.MetricSample;
-import nodomain.freeyourgadget.gadgetbridge.service.devices.garmin.GarminTimeUtils;
 
 public class GadgetbridgeUpdate_131 implements DBUpdateScript {
 
@@ -35,9 +34,9 @@ public class GadgetbridgeUpdate_131 implements DBUpdateScript {
         db.execSQL(statement);
     }
 
-    private static void cloneTrainingLoadAcute(SQLiteDatabase db) {
+    private static void copyTrainingLoadAcute(SQLiteDatabase db) {
         // one-off copy existing data so that vizualizations
-        // and migration can be tested before the actual switch-over
+        // and migration can be tested before removing old code paths
         final String sql;
         sql = "INSERT INTO GENERIC_METRIC_SAMPLE(TIMESTAMP, DEVICE_ID, USER_ID, METRIC_TYPE ,METRIC_SCORE, METRIC_EXTRA) "
                 + "SELECT TIMESTAMP, DEVICE_ID, USER_ID, " + MetricSample.Metric.GENERIC_TRAINING_LOAD_ACUTE.dbId + ", VALUE, NULL "
@@ -45,9 +44,9 @@ public class GadgetbridgeUpdate_131 implements DBUpdateScript {
         db.execSQL(sql);
     }
 
-    private static void cloneTrainingLoadChronic(SQLiteDatabase db) {
+    private static void copyTrainingLoadChronic(SQLiteDatabase db) {
         // one-off copy existing data so that vizualizations
-        // and migration can be tested before the actual switch-over
+        // and migration can be tested before removing old code paths
         final String sql;
         sql = "INSERT INTO GENERIC_METRIC_SAMPLE(TIMESTAMP, DEVICE_ID, USER_ID, METRIC_TYPE ,METRIC_SCORE, METRIC_EXTRA) "
                 + "SELECT TIMESTAMP, DEVICE_ID, USER_ID, " + MetricSample.Metric.GENERIC_TRAINING_LOAD_CHRONIC.dbId + ", VALUE, NULL "
@@ -55,9 +54,9 @@ public class GadgetbridgeUpdate_131 implements DBUpdateScript {
         db.execSQL(sql);
     }
 
-    private static void cloneRestingMetabolicRate(SQLiteDatabase db) {
+    private static void copyRestingMetabolicRate(SQLiteDatabase db) {
         // one-off copy existing data so that vizualizations
-        // and migration can be tested before the actual switch-over
+        // and migration can be tested before removing old code paths
         final String sql;
         sql = "INSERT INTO GENERIC_METRIC_SAMPLE(TIMESTAMP, DEVICE_ID, USER_ID, METRIC_TYPE ,METRIC_SCORE, METRIC_EXTRA) "
                 + "SELECT TIMESTAMP, DEVICE_ID, USER_ID, " + MetricSample.Metric.GENERIC_RESTING_METABOLIC_RATE.dbId + ", RESTING_METABOLIC_RATE, NULL "
@@ -68,9 +67,9 @@ public class GadgetbridgeUpdate_131 implements DBUpdateScript {
     @Override
     public void upgradeSchema(final SQLiteDatabase db) {
         fixTimeStampOfGenericMetricSample(db);
-        cloneTrainingLoadAcute(db);
-        cloneTrainingLoadChronic(db);
-        cloneRestingMetabolicRate(db);
+        copyTrainingLoadAcute(db);
+        copyTrainingLoadChronic(db);
+        copyRestingMetabolicRate(db);
     }
 
     @Override

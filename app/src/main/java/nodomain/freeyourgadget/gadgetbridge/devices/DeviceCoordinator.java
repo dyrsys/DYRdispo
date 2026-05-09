@@ -1,4 +1,4 @@
-/*  Copyright (C) 2015-2025 akasaka / Genjitsu Labs, Alicia Hormann, Andreas
+/*  Copyright (C) 2015-2026 akasaka / Genjitsu Labs, Alicia Hormann, Andreas
     Böhler, Andreas Shimokawa, Arjan Schrijver, Carsten Pfeiffer, Damien Gaignon,
     Daniel Dakhno, Daniele Gobbetti, Dmitry Markin, JohnnySun, José Rebelo,
     Matthieu Baerts, Nephiel, Petr Vaněk, Uwe Hermann, Johannes Krude, Thomas Kuehne
@@ -64,6 +64,7 @@ import nodomain.freeyourgadget.gadgetbridge.model.DeviceType;
 import nodomain.freeyourgadget.gadgetbridge.model.HeartRateSample;
 import nodomain.freeyourgadget.gadgetbridge.model.HrvSummarySample;
 import nodomain.freeyourgadget.gadgetbridge.model.HrvValueSample;
+import nodomain.freeyourgadget.gadgetbridge.model.MetricSample;
 import nodomain.freeyourgadget.gadgetbridge.model.PaiSample;
 import nodomain.freeyourgadget.gadgetbridge.model.RespiratoryRateSample;
 import nodomain.freeyourgadget.gadgetbridge.model.RestingMetabolicRateSample;
@@ -411,13 +412,17 @@ public interface DeviceCoordinator {
 
     /**
      * Returns the sample provider for training acute load values, for the device being supported.
+     * @deprecated see {@link #getMetricsSampleProvider(GBDevice, DaoSession)} and {@link MetricSample.Metric#GENERIC_TRAINING_LOAD_ACUTE}
      */
+    @Deprecated
     TimeSampleProvider<? extends GenericTrainingLoadAcuteSample> getTrainingAcuteLoadSampleProvider(GBDevice device, DaoSession session);
 
 
     /**
      * Returns the sample provider for training chronic load values, for the device being supported.
+     * @deprecated see {@link #getMetricsSampleProvider(GBDevice, DaoSession)} and {@link MetricSample.Metric#GENERIC_TRAINING_LOAD_CHRONIC}
      */
+    @Deprecated
     TimeSampleProvider<? extends GenericTrainingLoadChronicSample> getTrainingChronicLoadSampleProvider(GBDevice device, DaoSession session);
 
 
@@ -485,6 +490,8 @@ public interface DeviceCoordinator {
      */
     TimeSampleProvider<? extends WeightSample> getWeightSampleProvider(@NonNull GBDevice device, @NonNull DaoSession session);
 
+    /// @deprecated see {@link #getMetricsSampleProvider(GBDevice, DaoSession)} and {@link MetricSample.Metric#GENERIC_RESTING_METABOLIC_RATE}
+    @Deprecated
     TimeSampleProvider<? extends RestingMetabolicRateSample> getRestingMetabolicRateProvider(GBDevice device, DaoSession session);
 
     TimeSampleProvider<? extends SleepScoreSample> getSleepScoreProvider(GBDevice device, DaoSession session);
@@ -848,7 +855,7 @@ public interface DeviceCoordinator {
     /**
      * Indicates which device specific settings the device supports (not per device type or family, but unique per device).
      *
-     * @deprecated use getDeviceSpecificSettings
+     * @deprecated use {@link #getDeviceSpecificSettings(GBDevice)}
      */
     @Deprecated
     int[] getSupportedDeviceSpecificSettings(GBDevice device);
@@ -965,4 +972,14 @@ public interface DeviceCoordinator {
      * @return delay in ms for this device to wait before a reconnection attempt is made.
      */
     int getReconnectionDelay();
+
+    /// @see MetricSample
+    /// @see #getMetricsSampleProvider(GBDevice, DaoSession)
+    @NonNull
+    Set<MetricSample.Metric> supportsMetrics(@NonNull GBDevice device);
+
+    /// @see MetricSample
+    /// @see #supportsMetrics(GBDevice)
+    @Nullable
+    GenericMetricSampleProvider getMetricsSampleProvider(@NonNull GBDevice device, @NonNull DaoSession session);
 }

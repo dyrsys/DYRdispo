@@ -639,7 +639,7 @@ public class FitImporter {
     }
 
     private void persistMetricSamples(@NonNull final DaoSession session) {
-        // During the transition phase some samples are currently persisted twice:
+        // During the transition phase some samples are persisted twice:
         // 1) to the old individual tables (see importFile)
         // 2) to the new generic metrics table (here)
         // this enables thorough testing without risking data loss.

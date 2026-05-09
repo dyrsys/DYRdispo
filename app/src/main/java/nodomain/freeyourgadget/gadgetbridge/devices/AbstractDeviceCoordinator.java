@@ -1,4 +1,4 @@
-/*  Copyright (C) 2015-2025 akasaka / Genjitsu Labs, Alicia Hormann, Andreas
+/*  Copyright (C) 2015-2026 akasaka / Genjitsu Labs, Alicia Hormann, Andreas
     Shimokawa, Arjan Schrijver, Carsten Pfeiffer, Daniel Dakhno, Daniele Gobbetti,
     Davis Mosenkovs, Dmitry Markin, José Rebelo, Matthieu Baerts, Nephiel,
     Petr Vaněk, Taavi Eomäe, Johannes Krude, Thomas Kuehne
@@ -27,6 +27,8 @@ import android.bluetooth.BluetoothDevice;
 import android.bluetooth.le.ScanFilter;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -75,6 +77,8 @@ import nodomain.freeyourgadget.gadgetbridge.entities.DaoSession;
 import nodomain.freeyourgadget.gadgetbridge.entities.Device;
 import nodomain.freeyourgadget.gadgetbridge.entities.DeviceAttributes;
 import nodomain.freeyourgadget.gadgetbridge.entities.DeviceAttributesDao;
+import nodomain.freeyourgadget.gadgetbridge.entities.DeviceDao;
+import nodomain.freeyourgadget.gadgetbridge.entities.GenericMetricSampleDao;
 import nodomain.freeyourgadget.gadgetbridge.entities.GenericTrainingLoadAcuteSample;
 import nodomain.freeyourgadget.gadgetbridge.entities.GenericTrainingLoadChronicSample;
 import nodomain.freeyourgadget.gadgetbridge.entities.HealthConnectSyncStateDao;
@@ -94,6 +98,7 @@ import nodomain.freeyourgadget.gadgetbridge.model.GpxActivityTrackProvider;
 import nodomain.freeyourgadget.gadgetbridge.model.HeartRateSample;
 import nodomain.freeyourgadget.gadgetbridge.model.HrvSummarySample;
 import nodomain.freeyourgadget.gadgetbridge.model.HrvValueSample;
+import nodomain.freeyourgadget.gadgetbridge.model.MetricSample;
 import nodomain.freeyourgadget.gadgetbridge.model.PaiSample;
 import nodomain.freeyourgadget.gadgetbridge.model.RespiratoryRateSample;
 import nodomain.freeyourgadget.gadgetbridge.model.RestingMetabolicRateSample;
@@ -1200,5 +1205,44 @@ public abstract class AbstractDeviceCoordinator implements DeviceCoordinator {
     public int getReconnectionDelay() {
         // 2 seconds.
         return 2000;
+    }
+
+    @Override
+    public GenericMetricSampleProvider getMetricsSampleProvider(final GBDevice device, final DaoSession session) {
+        return new GenericMetricSampleProvider(device, session);
+    }
+
+    @Override
+    public @NonNull Set<MetricSample.Metric> supportsMetrics(@NonNull final GBDevice device) {
+        // check the database to see what metrics have actually been recorded
+        // instead of guessing firmware version and usage dependent capabilities
+        HashSet<MetricSample.Metric> recorded = new HashSet<>();
+        try (DBHandler handler = GBApplication.acquireDbReadOnly()) {
+            SQLiteDatabase db = handler.getDatabase();
+            String sql = String.format(
+                    "SELECT %1$s.%2$s FROM %1$s INNER JOIN %4$s ON %1$s.%3$s = %4$s.%5$s WHERE %4$s.%6$s = ? GROUP BY %1$s.%2$s ORDER BY %1$s.%2$s",
+                    GenericMetricSampleDao.TABLENAME,
+                    GenericMetricSampleDao.Properties.MetricType.columnName,
+                    GenericMetricSampleDao.Properties.DeviceId.columnName,
+                    DeviceDao.TABLENAME,
+                    DeviceDao.Properties.Id.columnName,
+                    DeviceDao.Properties.Identifier.columnName
+            );
+
+            try (final Cursor c = db.rawQuery(sql, new String[]{device.getAddress()})) {
+                while (c.moveToNext()) {
+                    final int dbId = c.getInt(0);
+                    MetricSample.Metric metric = MetricSample.Metric.fromDbId(dbId);
+                    if (metric == null) {
+                        LOG.warn("unknown MetricSample.Metric id: {}", dbId);
+                    } else {
+                        recorded.add(metric);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            LOG.warn("failed to identoy recorded metrics ", e);
+        }
+        return recorded;
     }
 }
