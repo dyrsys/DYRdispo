@@ -24,8 +24,13 @@ import nodomain.freeyourgadget.gadgetbridge.service.devices.garmin.fit.messages.
 import nodomain.freeyourgadget.gadgetbridge.service.devices.garmin.fit.messages.FitFunctionalMetrics;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.garmin.fit.messages.FitHillScore;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.garmin.fit.messages.FitMaxMetData;
+import nodomain.freeyourgadget.gadgetbridge.service.devices.garmin.fit.messages.FitMonitoringInfo;
+import nodomain.freeyourgadget.gadgetbridge.service.devices.garmin.fit.messages.FitTrainingLoad;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.garmin.fit.messages.FitTrainingReadiness;
 
+/**
+ * This is for infrequent statistics samples - for example one record per day and metric.
+ */
 public interface MetricSample extends TimeSample {
     default Metric getMetric() {
         int dbId = getMetricType();
@@ -36,21 +41,25 @@ public interface MetricSample extends TimeSample {
         setMetricType(type.dbId);
     }
 
-    default void setMetric(@NonNull Metric type, @Nullable Double value, @Nullable Long extra) {
+    default void setMetric(@NonNull Metric type, double score) {
+        setMetric(type, score, null);
+    }
+
+    default void setMetric(@NonNull Metric type, double score, @Nullable Long extra) {
         setMetricType(type.dbId);
-        setMetricScore(value);
+        setMetricScore(score);
         setMetricExtra(extra);
     }
 
+    @IntRange(from = 0, to = 11)
     int getMetricType();
 
     /// use {@link #setMetric(Metric)} or {@link #setMetric(Metric, Double, Long)} instead
-    void setMetricType(@IntRange(from = 0, to = 8) int type);
+    void setMetricType(@IntRange(from = 1, to = 11) int type);
 
-    @Nullable
-    Double getMetricScore();
+    double getMetricScore();
 
-    void setMetricScore(@Nullable Double value);
+    void setMetricScore(double score);
 
     @Nullable
     Long getMetricExtra();
@@ -82,16 +91,23 @@ public interface MetricSample extends TimeSample {
         GARMIN_RUNNING_LACTATE_THRESHOLD_POWER(7),
         /// @see FitTrainingReadiness#getTrainingReadiness()
         /// @see FitTrainingReadiness#getLevel()
-        GARMIN_TRAINING_READINESS(8);
+        GARMIN_TRAINING_READINESS(8),
+        /// @see FitTrainingLoad#getTrainingLoadAcute
+        GENERIC_TRAINING_LOAD_ACUTE(9),
+        /// @see FitTrainingLoad#getTrainingLoadChronic()
+        GENERIC_TRAINING_LOAD_CHRONIC(10),
+        /// @see FitMonitoringInfo#getRestingMetabolicRate()
+        GENERIC_RESTING_METABOLIC_RATE(11)
+        ;
 
-        final int dbId;
+        final public int dbId;
 
         Metric(int dbId) {
             this.dbId = dbId;
         }
 
         @Nullable
-        static Metric fromDbId(int dbId) {
+        public static Metric fromDbId(int dbId) {
             for (Metric metric : values()) {
                 if (metric.dbId == dbId) {
                     return metric;

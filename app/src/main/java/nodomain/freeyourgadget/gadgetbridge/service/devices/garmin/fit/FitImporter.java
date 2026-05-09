@@ -43,6 +43,7 @@ import nodomain.freeyourgadget.gadgetbridge.database.DBHandler;
 import nodomain.freeyourgadget.gadgetbridge.database.DBHelper;
 import nodomain.freeyourgadget.gadgetbridge.devices.AbstractTimeSampleProvider;
 import nodomain.freeyourgadget.gadgetbridge.devices.GarminSleepRestlessMomentsSampleProvider;
+import nodomain.freeyourgadget.gadgetbridge.devices.GenericMetricSampleProvider;
 import nodomain.freeyourgadget.gadgetbridge.devices.GenericTrainingLoadAcuteSampleProvider;
 import nodomain.freeyourgadget.gadgetbridge.devices.GenericTrainingLoadChronicSampleProvider;
 import nodomain.freeyourgadget.gadgetbridge.devices.garmin.GarminActivitySampleProvider;
@@ -430,7 +431,7 @@ public class FitImporter {
                 final double endurance = (rawEndurance == null) ? Double.NaN : rawEndurance.doubleValue();
                 if (endurance > 0.0) {
                     final GenericMetricSample sample = new GenericMetricSample();
-                    sample.setTimestamp(ts);
+                    sample.setTimestamp(ts * 1000L);
                     sample.setMetric(MetricSample.Metric.GARMIN_HILL_ENDURANCE, endurance, level);
                     genericMetricSamples.add(sample);
                 }
@@ -439,7 +440,7 @@ public class FitImporter {
                 final double score = (rawScore == null) ? Double.NaN : rawScore.doubleValue();
                 if (score > 0.0) {
                     final GenericMetricSample sample = new GenericMetricSample();
-                    sample.setTimestamp(ts);
+                    sample.setTimestamp(ts * 1000L);
                     sample.setMetric(MetricSample.Metric.GARMIN_HILL_SCORE, score, level);
                     genericMetricSamples.add(sample);
                 }
@@ -448,7 +449,7 @@ public class FitImporter {
                 final double strength = (rawStrength == null) ? Double.NaN : rawStrength.doubleValue();
                 if (strength > 0.0) {
                     final GenericMetricSample sample = new GenericMetricSample();
-                    sample.setTimestamp(ts);
+                    sample.setTimestamp(ts * 1000L);
                     sample.setMetric(MetricSample.Metric.GARMIN_HILL_STRENGTH, strength, level);
                     genericMetricSamples.add(sample);
                 }
@@ -461,7 +462,7 @@ public class FitImporter {
 
                 if ((level != null && level > 0) || (readiness != null && readiness > 0)) {
                     final GenericMetricSample sample = new GenericMetricSample();
-                    sample.setTimestamp(ts);
+                    sample.setTimestamp(ts * 1000L);
                     sample.setMetric(MetricSample.Metric.GARMIN_TRAINING_READINESS, readiness, level);
                     genericMetricSamples.add(sample);
                 }
@@ -474,7 +475,7 @@ public class FitImporter {
 
                 if ((level != null && level > 0) || (score != null && score > 0)) {
                     final GenericMetricSample sample = new GenericMetricSample();
-                    sample.setTimestamp(ts);
+                    sample.setTimestamp(ts * 1000L);
                     sample.setMetric(MetricSample.Metric.GARMIN_ENDURANCE_SCORE, score, level);
                     genericMetricSamples.add(sample);
                 }
@@ -486,7 +487,7 @@ public class FitImporter {
                     final Long hr = (rawHr == null) ? null : rawHr.longValue();
 
                     final GenericMetricSample sample = new GenericMetricSample();
-                    sample.setTimestamp(ts);
+                    sample.setTimestamp(ts * 1000L);
                     sample.setMetric(MetricSample.Metric.GARMIN_FUNCTIONAL_THRESHOLD_POWER, ftp, hr);
                     genericMetricSamples.add(sample);
                 }
@@ -498,7 +499,7 @@ public class FitImporter {
                     final Long hr = (rawHr == null) ? null : rawHr.longValue();
 
                     final GenericMetricSample sample = new GenericMetricSample();
-                    sample.setTimestamp(ts);
+                    sample.setTimestamp(ts * 1000L);
                     sample.setMetric(MetricSample.Metric.GARMIN_RUNNING_LACTATE_THRESHOLD_POWER, ltp, hr);
                     genericMetricSamples.add(sample);
                 }
@@ -511,7 +512,7 @@ public class FitImporter {
 
                 if ((vo2Max != null && vo2Max > 0) || (maxMetCategory != null && maxMetCategory > 0)) {
                     final GenericMetricSample sample = new GenericMetricSample();
-                    sample.setTimestamp(ts);
+                    sample.setTimestamp(ts * 1000L);
                     sample.setMetric(MetricSample.Metric.GARMIN_MET_MAX_VO2, vo2Max, maxMetCategory);
                     genericMetricSamples.add(sample);
                 }
@@ -617,7 +618,7 @@ public class FitImporter {
             final long deviceId = DBHelper.getDevice(gbDevice, session).getId();
             final long userId = DBHelper.getUser(session).getId();
             persistBattery(session, deviceId);
-            persistGenericMetrics(session, deviceId, userId);
+            persistMetricSamples(session);
         } catch (final Exception e) {
             GB.toast(context, "Error saving generic samples", Toast.LENGTH_LONG, GB.ERROR, e);
         }
@@ -637,14 +638,35 @@ public class FitImporter {
         }
     }
 
-    private void persistGenericMetrics(final DaoSession session, final long deviceId, final long userId) {
-        if (!genericMetricSamples.isEmpty()) {
-            genericMetricSamples.forEach(sample -> {
-                sample.setUserId(userId);
-                sample.setDeviceId(deviceId);
-            });
-            session.getGenericMetricSampleDao().insertOrReplaceInTx(genericMetricSamples);
+    private void persistMetricSamples(@NonNull final DaoSession session) {
+        // During the transition phase some samples are currently persisted twice:
+        // 1) to the old individual tables (see importFile)
+        // 2) to the new generic metrics table (here)
+        // this enables thorough testing without risking data loss.
+
+        for (final GenericTrainingLoadAcuteSample legacy : trainingLoadAcuteSamples) {
+            GenericMetricSample metric = new GenericMetricSample();
+            metric.setTimestamp(legacy.getTimestamp());
+            metric.setMetric(MetricSample.Metric.GENERIC_TRAINING_LOAD_ACUTE, legacy.getValue());
+            genericMetricSamples.add(metric);
         }
+
+        for (final GenericTrainingLoadChronicSample legacy : trainingLoadChronicSamples) {
+            final GenericMetricSample metric = new GenericMetricSample();
+            metric.setTimestamp(legacy.getTimestamp());
+            metric.setMetric(MetricSample.Metric.GENERIC_TRAINING_LOAD_CHRONIC, legacy.getValue());
+            genericMetricSamples.add(metric);
+        }
+
+        for (final GarminRestingMetabolicRateSample legacy : restingMetabolicRateSamples) {
+            final GenericMetricSample metric = new GenericMetricSample();
+            metric.setTimestamp(legacy.getTimestamp());
+            metric.setMetric(MetricSample.Metric.GENERIC_RESTING_METABOLIC_RATE, legacy.getRestingMetabolicRate());
+            genericMetricSamples.add(metric);
+        }
+
+        final GenericMetricSampleProvider provider = new GenericMetricSampleProvider(gbDevice, session);
+        provider.persistForDevice(context, gbDevice, genericMetricSamples);
     }
 
     private void persistWorkout(final File file, final DaoSession session, boolean isReprocessing, FitFile fitFile) {
